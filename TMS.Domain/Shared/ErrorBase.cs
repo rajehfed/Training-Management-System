@@ -7,7 +7,8 @@ public enum ErrorType
     NotFoundError,
     UnauthorizedError,
     ForbiddenError,
-    ConflictError
+    ConflictError,
+    InternalError
 }
 public record ErrorBase(string ErrorCode, string Description, ErrorType Type)
 {
@@ -23,4 +24,6 @@ public record ErrorBase(string ErrorCode, string Description, ErrorType Type)
         new(code, description, ErrorType.ForbiddenError);
     public static ErrorBase Conflict(string code, string description) =>
         new(code, description, ErrorType.ConflictError);
+    public static ErrorBase Internal(string code, string description) =>
+        new(code, description, ErrorType.InternalError);
 }

@@ -38,4 +38,11 @@ public static class TrainingBatchError
     public static readonly ErrorBase FutureSessionsExist = ErrorBase.Conflict(
         "Batch.FutureSessionsExist", 
         "A batch cannot be completed while there are future sessions.");
+    public static readonly ErrorBase CreationFailed = ErrorBase.Internal(
+       "Batch.CreationFailed",
+       "Failed to create the training batch.");
+    public static readonly ErrorBase UpdateFailed = ErrorBase.Internal(
+       "Batch.UpdateFailed",
+       "Failed to update the training batch.");
+
 }

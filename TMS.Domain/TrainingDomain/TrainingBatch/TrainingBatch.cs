@@ -43,7 +43,7 @@ public class TrainingBatch : AggregateRoot<int>
         _sessions = sessions;
     }
 
-    public TrainingBatch Create(
+    public static TrainingBatch Create(
         int courseId,
         int mentorId,
         DateTime startDate,
@@ -96,6 +96,18 @@ public class TrainingBatch : AggregateRoot<int>
         this.AddDomainEvent(new TrainingBatchCompletedDomainEvent());
         Status = TrainingBatchStatus.Completed;
 
+        UpdatedAt = DateTime.UtcNow;
+        return ResultBase.Success();
+    }
+
+    public ResultBase UpdateDetails(int courseId, int mentorId, DateTime startDate, DateTime endDate)
+    {
+        if (courseId <= 0)
+            return TrainingBatchError.CourseRequired;
+        CourseID = courseId;
+        MentorID = mentorId;
+        StartDate = startDate;
+        EndDate = endDate;
         UpdatedAt = DateTime.UtcNow;
         return ResultBase.Success();
     }
