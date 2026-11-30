@@ -99,6 +99,19 @@ public class TrainingBatch : AggregateRoot<int>
         UpdatedAt = DateTime.UtcNow;
         return ResultBase.Success();
     }
+    public ResultBase Cancel()
+    {
+        var isItCompleted = _sessions.Any(s => s.EndTime > DateTime.UtcNow);
+
+        if (isItCompleted)
+            return TrainingBatchError.AlreadyCompleted;
+
+        this.AddDomainEvent(new TrainingBatchCancelledDomainEvent(this.Id));
+        Status = TrainingBatchStatus.Archived;
+
+        UpdatedAt = DateTime.UtcNow;
+        return ResultBase.Success();
+    }
 
     public ResultBase UpdateDetails(int courseId, int mentorId, DateTime startDate, DateTime endDate)
     {

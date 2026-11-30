@@ -45,4 +45,8 @@ public static class TrainingBatchError
        "Batch.UpdateFailed",
        "Failed to update the training batch.");
 
+    public static readonly ErrorBase AlreadyCompleted = ErrorBase.Conflict(
+       "Batch.AlreadyCompleted",
+       "The training batch has already been completed.");
+
 }
