@@ -49,4 +49,8 @@ public static class TrainingBatchError
        "Batch.AlreadyCompleted",
        "The training batch has already been completed.");
 
+    public static readonly ErrorBase InvalidStatus = ErrorBase.Validation(
+       "Batch.InvalidStatus",
+       "The training batch is in an invalid status.");
+
 }

@@ -58,22 +58,29 @@ public class TrainingBatch : AggregateRoot<int>
             updatedAt: null,
             sessions: []);
 
-    public ResultBase AddSession(DateTime startTime, DateTime endTime, int? roomID)
+    public Result<Session> AddSession(DateTime startTime, DateTime endTime, int? roomID)
     {
+         if (Status == TrainingBatchStatus.Archived || Status == TrainingBatchStatus.Completed)
+             return TrainingBatchError.CannotCreateSessionForThisBatch;
+
         var sessionResult = Session.Create(this.Id, startTime, endTime, roomID);
 
-        if (sessionResult is null)
-            return TrainingBatchError.CannotCreateSessionForThisBatch;
+        if (!sessionResult.IsSuccess)
+            return sessionResult.Error!;
 
+        var session = sessionResult.Value!;
 
         this.AddDomainEvent(new AddSessionToTrainingBatchDomainEvent());
-        _sessions.Add(sessionResult);
+        _sessions.Add(session);
         
         this.UpdatedAt = DateTime.UtcNow;
-        return ResultBase.Success();
+        return session;
     }
     public ResultBase Start()
     {
+        if (Status != TrainingBatchStatus.Draft)
+            return TrainingBatchError.InvalidStatus;
+
         if (!StartDate.HasValue)
             return TrainingBatchError.StartDateRequired;
 
@@ -88,6 +95,9 @@ public class TrainingBatch : AggregateRoot<int>
     }
     public ResultBase Complete()
     {
+        if(this.Status != TrainingBatchStatus.InProgress)
+            return TrainingBatchError.InvalidStatus;
+
         var hasFutureSessions = _sessions.Any(s => s.StartTime > DateTime.UtcNow);
 
         if (hasFutureSessions)
@@ -101,10 +111,8 @@ public class TrainingBatch : AggregateRoot<int>
     }
     public ResultBase Cancel()
     {
-        var isItCompleted = _sessions.Any(s => s.EndTime > DateTime.UtcNow);
-
-        if (isItCompleted)
-            return TrainingBatchError.AlreadyCompleted;
+        if(this.Status != TrainingBatchStatus.Draft && this.Status != TrainingBatchStatus.InProgress)
+            return TrainingBatchError.InvalidStatus;
 
         this.AddDomainEvent(new TrainingBatchCancelledDomainEvent(this.Id));
         Status = TrainingBatchStatus.Archived;

@@ -36,13 +36,16 @@ public class Session : Entity<int>
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
     }
-    public static Session Create(
+    public static Result<Session> Create(
         int batchId,
         DateTime startTime,
         DateTime endTime,
         int? roomId)
     {
-        return new Session(
+        if (startTime >= endTime)
+            return SessionError.InvalidTimeRange;
+
+        var session = new Session(
             id: 0,
             batchId: batchId,
             startTime: startTime,
@@ -51,6 +54,8 @@ public class Session : Entity<int>
             status: SessionStatus.Scheduled,
             createdAt: DateTime.UtcNow,
             updatedAt: null);
+
+        return session;
     }
 
     public ResultBase Start()
