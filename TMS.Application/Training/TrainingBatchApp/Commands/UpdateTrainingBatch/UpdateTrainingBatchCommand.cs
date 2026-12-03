@@ -6,5 +6,5 @@ namespace TMS.Application.Training.TrainingBatchApp.Commands.UpdateTrainingBatch
 public record UpdateTrainingBatchCommand(int BatchId,
     int CourseId,
     int MentorId,
-    DateTime StartDate,
-    DateTime EndDate) : IRequest<ResultBase>;
+    DateOnly StartDate,
+    DateOnly EndDate) : IRequest<ResultBase>;

@@ -20,8 +20,8 @@ public record TrainingBatchDto
     public int BatchId { get; init; }
     public int CourseID { get; init; }
     public int? MentorID { get; init; }
-    public DateTime StartDate { get; init; }
-    public DateTime? EndDate { get; init; }
+    public DateOnly StartDate { get; init; }
+    public DateOnly? EndDate { get; init; }
     public string Status { get; init; } = string.Empty;
     public DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; init; }

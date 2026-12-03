@@ -22,10 +22,9 @@ public sealed class CompleteTrainingBatchCommandHandler : IRequestHandler<Comple
 
         var result = batch.Complete();
         if (!result.IsSuccess)
-            return ResultBase.Failure(result.Error);
+            return ResultBase.Failure(result.Error!);
 
         await _trainingBatchRepository.UpdateAsync(batch, cancellationToken);
         return ResultBase.Success();
     }
-{
 }

@@ -10,8 +10,8 @@ public class TrainingBatch : AggregateRoot<int>
 {
     public int CourseID { get; private set; }
     public int? MentorID { get; private set; }
-    public DateTime? StartDate { get; private set; }
-    public DateTime? EndDate { get; private set; }
+    public DateOnly? StartDate { get; private set; }
+    public DateOnly? EndDate { get; private set; }
     public TrainingBatchStatus Status { get; private set; } = null!;
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
@@ -23,8 +23,8 @@ public class TrainingBatch : AggregateRoot<int>
         int id,
         int courseId,
         int? mentorId,
-        DateTime startDate,
-        DateTime? endDate,
+        DateOnly startDate,
+        DateOnly? endDate,
         TrainingBatchStatus status,
         DateTime createdAt,
         DateTime? updatedAt,
@@ -46,8 +46,8 @@ public class TrainingBatch : AggregateRoot<int>
     public static TrainingBatch Create(
         int courseId,
         int mentorId,
-        DateTime startDate,
-        DateTime endDate) => new(
+        DateOnly startDate,
+        DateOnly endDate) => new(
             id: 0,
             courseId: courseId,
             mentorId: mentorId,
@@ -121,7 +121,7 @@ public class TrainingBatch : AggregateRoot<int>
         return ResultBase.Success();
     }
 
-    public ResultBase UpdateDetails(int courseId, int mentorId, DateTime startDate, DateTime endDate)
+    public ResultBase UpdateDetails(int courseId, int mentorId, DateOnly startDate, DateOnly endDate)
     {
         if (courseId <= 0)
             return TrainingBatchError.CourseRequired;

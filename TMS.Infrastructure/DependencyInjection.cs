@@ -21,11 +21,13 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ILearningPathRepository, LearningPathRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
+        services.AddScoped<ITrainingBatchRepository, TrainingBatchRepository>();
 
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
         SqlMapper.AddTypeHandler(new PathStatusTypeHandler());
         SqlMapper.AddTypeHandler(new CourseStatusTypeHandler());
+        //SqlMapper.AddTypeHandler(new TrainingBatchStatusTypeHandler());
 
         return services;
     }

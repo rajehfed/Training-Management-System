@@ -3,6 +3,7 @@ using System.Data;
 using TMS.Application.Shared.Interfaces;
 using TMS.Application.Shared.Models.DTOs;
 using TMS.Domain.LearningDomain.Course;
+using TMS.Domain.Shared.Results;
 using TMS.Domain.Training.TrainingBatch;
 using TMS.Domain.TrainingDomain.Session;
 using TMS.Infrastructure.Dapper;
@@ -107,7 +108,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
 
         const string sql = @"
             SELECT 
-	            tb.BatchId AS Id, 
+	            tb.BatchId AS BatchId, 
 	            tb.CourseId AS CourseID, 
 	            tb.MentorId AS MentorID, 
 	            tb.StartDate AS StartDate, 
@@ -161,7 +162,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
 
         const string sql = @"
             SELECT 
-	            tb.BatchId AS Id, 
+	            tb.BatchId AS BatchId, 
 	            tb.CourseId AS CourseID, 
 	            tb.MentorId AS MentorID, 
 	            tb.StartDate AS StartDate, 
@@ -181,38 +182,24 @@ public class TrainingBatchRepository : ITrainingBatchRepository
             FROM 
 	            Trainingbatch tb
             LEFT JOIN Sessions s ON tb.BatchId = s.BatchId
-            WHERE tb.BatchId = @BatchId;
+            WHERE tb.BatchId = @BatchId
+            ORDER BY s.StartTime;
         ";
 
-        var command = new CommandDefinition(sql, new { BatchId = batchId }, cancellationToken: cancellationToken);
-        var batchDictionary = new Dictionary<int, TrainingBatchDto>();
+        TrainingBatchDto? result = null;
 
-        await connection.QueryAsync<
-            TrainingBatchDto,
-            SessionDto,
-            TrainingBatchDto>(
-                command,
-                (batch, session) =>
-                {
-                    if (!batchDictionary.TryGetValue(batch.BatchId, out var currentBatch))
-                    {
-                        currentBatch = batch with { Sessions = new List<SessionDto>() };
-                        batchDictionary.Add(currentBatch.BatchId, currentBatch);
-                    }
+        await connection.QueryAsync<TrainingBatchDto, SessionDto?, TrainingBatchDto>(
+            new CommandDefinition(sql, new { BatchId = batchId }, cancellationToken: cancellationToken),
+            (batch, session) =>
+            {
+                result ??= batch with { Sessions = new List<SessionDto>() };
 
-                    if (batch is not null && session.SessionId != 0)
-                        ((List<SessionDto>)currentBatch.Sessions).Add(session);
+                if (session is not null) ((List<SessionDto>)result.Sessions).Add(session);
 
-                    return currentBatch;
-                },
-                splitOn: "SessionId"
-            );
+                return result;
+            }, splitOn: "SessionId");
 
-        var dto = batchDictionary.Values.FirstOrDefault();
-        if (dto is null)
-            return null;
-
-        return TrainingBatchMapper.ToDomain(dto);
+        return result is null ? null : TrainingBatchMapper.ToDomain(result);
     }
 
     public async Task<TrainingBatch?> GetByIdWithSessionsAsync(int batchId, CancellationToken cancellationToken = default)
@@ -222,7 +209,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
 
         const string sql = @"
             SELECT 
-	            tb.BatchId AS Id, 
+	            tb.BatchId AS BatchId, 
 	            tb.CourseId AS CourseID, 
 	            tb.MentorId AS MentorID, 
 	            tb.StartDate AS StartDate, 
@@ -283,7 +270,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
 
         const string sql = @"
             SELECT 
-	            tb.BatchId AS Id, 
+	            tb.BatchId AS BatchId, 
 	            tb.CourseId AS CourseID, 
 	            tb.MentorId AS MentorID, 
 	            tb.StartDate AS StartDate, 
@@ -338,7 +325,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
 
         const string sql = @"
             SELECT 
-	            tb.BatchId AS Id, 
+	            tb.BatchId AS BatchId, 
 	            tb.CourseId AS CourseID, 
 	            tb.MentorId AS MentorID, 
 	            tb.StartDate AS StartDate, 
@@ -395,7 +382,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
 
         const string sql = @"
             SELECT 
-                tb.BatchId AS Id, 
+                tb.BatchId AS BatchId, 
                 tb.CourseId AS CourseID, 
                 tb.MentorId AS MentorID, 
                 tb.StartDate AS StartDate, 

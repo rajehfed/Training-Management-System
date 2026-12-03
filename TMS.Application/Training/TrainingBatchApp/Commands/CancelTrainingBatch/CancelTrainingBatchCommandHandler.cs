@@ -27,5 +27,4 @@ public sealed class CancelTrainingBatchCommandHandler : IRequestHandler<CancelTr
         await _trainingBatchRepository.UpdateAsync(batch, cancellationToken);
         return ResultBase.Success();
     }
-{
 }

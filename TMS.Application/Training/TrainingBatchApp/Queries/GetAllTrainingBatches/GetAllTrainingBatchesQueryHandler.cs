@@ -13,7 +13,9 @@ public class GetAllTrainingBatchesQueryHandler : IRequestHandler<GetAllTrainingB
     {
         _trainingBatchRepository = trainingBatchRepository;
     }
-    public async Task<List<TrainingBatchDto>> Handle(GetAllTrainingBatchesQuery request, CancellationToken cancellationToken)
+    public async Task<List<TrainingBatchDto>> Handle(
+        GetAllTrainingBatchesQuery request, 
+        CancellationToken cancellationToken)
     {
         var batches = await _trainingBatchRepository.GetAllTrainingBatchesAsync(cancellationToken: cancellationToken);
 

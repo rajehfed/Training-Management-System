@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TMS.API.Helpers;
+using TMS.Application;
 using TMS.Application.Training.TrainingBatchApp.Commands.AddSessionToTrainingBatch;
 using TMS.Application.Training.TrainingBatchApp.Commands.CancelTrainingBatch;
 using TMS.Application.Training.TrainingBatchApp.Commands.CompleteTrainingBatch;
@@ -21,10 +22,7 @@ public class TrainingBatchController : ApiControllerBase
 {
     private readonly ISender _sender;
 
-    public TrainingBatchController(ISender sender)
-    {
-        _sender = sender;
-    }
+    public TrainingBatchController(ISender sender) => _sender = sender;
 
     [HttpPost]
     public async Task<IActionResult> CreateTrainingBatch(
@@ -80,7 +78,7 @@ public class TrainingBatchController : ApiControllerBase
     {
         var query = new GetTrainingBatchesByMentorIdQuery(mentorId);
         var result = await _sender.Send(query, cancellationToken);
-        return result is null ? NotFound(result) : Ok(result);
+        return Ok(result);
     }
 
     [HttpGet("course/{courseId:int}")]
@@ -92,7 +90,7 @@ public class TrainingBatchController : ApiControllerBase
     {
         var query = new GetTrainingBatchesByCourseIdQuery(courseId);
         var result = await _sender.Send(query, cancellationToken);
-        return result is null ? NotFound(result) : Ok(result);
+        return Ok(result);
     }
 
     [HttpPatch("{batchId:int}/sessions/AddSessionToTrainingBatch")]
@@ -102,9 +100,12 @@ public class TrainingBatchController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> AddSessionToTrainingBatch(
         int batchId,
-        [FromBody] AddSessionToTrainingBatchCommand command,
+        [FromBody] AddSessionRequest request,
         CancellationToken cancellationToken)
-        => HandleResult(await _sender.Send(command, cancellationToken));
+        => HandleResult(await _sender.Send(
+            new AddSessionToTrainingBatchCommand(batchId, request.StartTime, request.EndTime, request.RoomId),
+            cancellationToken: cancellationToken
+        ));
 
     [HttpPatch("{batchId:int}/Cancel")]
     [ProducesResponseType(typeof(ResultBase), StatusCodes.Status200OK)]
