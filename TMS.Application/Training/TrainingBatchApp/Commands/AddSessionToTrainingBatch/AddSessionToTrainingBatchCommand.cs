@@ -7,4 +7,4 @@ public record AddSessionToTrainingBatchCommand(
     int BatchId,
     DateTime StartTime,
     DateTime EndTime,
-    int RoomId) : IRequest<ResultBase>;
+    int? RoomId) : IRequest<ResultBase>;

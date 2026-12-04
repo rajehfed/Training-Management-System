@@ -2,23 +2,18 @@
 using System.Data;
 using TMS.Application.Shared.Interfaces;
 using TMS.Application.Shared.Models.DTOs;
-using TMS.Domain.LearningDomain.Course;
-using TMS.Domain.Shared.Results;
 using TMS.Domain.Training.TrainingBatch;
 using TMS.Domain.TrainingDomain.Session;
 using TMS.Infrastructure.Dapper;
 using TMS.Infrastructure.Mappers;
-using static System.Collections.Specialized.BitVector32;
 
 namespace TMS.Infrastructure.Repository;
 
 public class TrainingBatchRepository : ITrainingBatchRepository
 {
     private readonly IDbConnectionFactory _dbConnectionFactory;
-    public TrainingBatchRepository(IDbConnectionFactory dbConnectionFactory)
-    {
-        _dbConnectionFactory = dbConnectionFactory;
-    }
+    public TrainingBatchRepository(IDbConnectionFactory dbConnectionFactory) 
+        => _dbConnectionFactory = dbConnectionFactory;
     public async Task AddAsync(TrainingBatch trainingBatch, CancellationToken cancellationToken = default)
     {
         using var connection = _dbConnectionFactory.CreateConnection();
@@ -88,7 +83,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
             session.BatchId,
             session.StartTime,
             session.EndTime,
-            session.RoomId,
+            RoomId = session.RoomId ?? (int?)null,
             Status = session.Status.Name,
             session.CreatedAt
         }, cancellationToken: cancellationToken);
@@ -248,7 +243,7 @@ public class TrainingBatchRepository : ITrainingBatchRepository
                         batchDictionary.Add(currentBatch.BatchId, currentBatch);
                     }
 
-                    if (batch is not null && session.SessionId != 0)
+                    if (session is not null)
                         ((List<SessionDto>)currentBatch.Sessions).Add(session);
 
                     return currentBatch;

@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 using System.Net;
 
 namespace TMS.API.Middelware;
@@ -17,20 +19,25 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        _logger.LogError(exception, "An Expected error occurred while processing the request: {Message}", exception.Message);
+        Exception demystifiedException = exception.Demystify();
 
-        var response = new
+        _logger.LogError(
+            demystifiedException,
+            "An unexpected error occurred while processing {Method} {Path}: {Message}",
+            httpContext.Request.Method,
+            httpContext.Request.Path,
+            demystifiedException.Message);
+
+        ProblemDetails problemDetails = new()
         {
-            Success = false,
-            StatusCode = (int)HttpStatusCode.InternalServerError,
-            Message = "An unexpected error occurred. Please try again later.",
-            Details = exception.Message
-        };
+            Status = StatusCodes.Status500InternalServerError,
+            Title = "Server Error",
+            Detail = "An unexpected error occurred while processing the request."
+        }; 
+        
+        httpContext.Response.StatusCode = problemDetails.Status.Value;
+        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
 
-        httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-        httpContext.Response.ContentType = "application/json";
-
-        await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
         return true;
     }
 }
