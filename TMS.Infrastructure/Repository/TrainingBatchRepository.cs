@@ -510,22 +510,22 @@ public class TrainingBatchRepository : ITrainingBatchRepository
         using var connection = _dbConnectionFactory.CreateConnection();
 
         const string sql = @"
-        UPDATE trainingbatch
-        SET courseid = @CourseId,
-            mentorid = @MentorId,
-            startdate = @StartDate,
-            enddate = @EndDate,
-            status = @Status,
-            updatedat = @UpdatedAt
-        WHERE batchid = @Id;";
+            UPDATE trainingbatch
+            SET courseid = @CourseId,
+                mentorid = @MentorId,
+                startdate = @StartDate,
+                enddate = @EndDate,
+                status = @Status,
+                updatedon = @UpdatedAt
+            WHERE batchid = @Id;";
 
         var command = new CommandDefinition(sql, new
         {
             trainingBatch.Id,
             CourseId = trainingBatch.CourseID,
             MentorId = trainingBatch.MentorID,
-            trainingBatch.StartDate,
-            trainingBatch.EndDate,
+            StartDate = trainingBatch.StartDate!.Value,
+            EndDate = trainingBatch.EndDate!.Value,
             Status = trainingBatch.Status.Name,
             UpdatedAt = DateTime.UtcNow
         }, cancellationToken: cancellationToken);

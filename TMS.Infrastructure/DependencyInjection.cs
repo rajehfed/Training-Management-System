@@ -27,6 +27,7 @@ public static class DependencyInjection
 
         SqlMapper.AddTypeHandler(new PathStatusTypeHandler());
         SqlMapper.AddTypeHandler(new CourseStatusTypeHandler());
+        SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
         //SqlMapper.AddTypeHandler(new TrainingBatchStatusTypeHandler());
 
         return services;
