@@ -1,4 +1,5 @@
 ﻿using TMS.Domain.Commercial.Offer.Events;
+using TMS.Domain.CommercialDomain.Offer.Events;
 using TMS.Domain.Shared;
 using TMS.Domain.Shared.Results;
 
@@ -11,7 +12,48 @@ public class Offer : AggregateRoot<int>
     public OfferStatus Status { get; private set; } = OfferStatus.Draft;
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
-    public Offer() : base(default) { }
+    private Offer() : base(default) { }
+    public Offer(
+        int id,
+        int sellableItemId,
+        decimal productPrice,
+        OfferStatus status,
+        DateTime createdAt,
+        DateTime? updatedAt) : base(id)
+    {
+        if (sellableItemId < 0)
+            throw new DomainException(OfferError.InvalideSellableItem);
+
+        if (productPrice < 0)
+            throw new DomainException(OfferError.InvalidPrice);
+
+        SellableItemId = sellableItemId;
+        ProductPrice = productPrice;
+        Status = status;
+        CreatedAt = createdAt;
+        UpdatedAt = updatedAt;
+    }
+
+    public static Result<Offer> CreateOffer(int sellableItemId, decimal productPrice)
+    {
+        if (sellableItemId < 0)
+            return OfferError.InvalideSellableItem;
+
+        if (productPrice < 0)
+            return OfferError.InvalidPrice;
+
+        var offer = new Offer(
+            id: 0,
+            sellableItemId: sellableItemId,
+            productPrice: productPrice,
+            status: OfferStatus.Draft,
+            createdAt: DateTime.UtcNow,
+            updatedAt: null
+        );
+
+        offer.AddDomainEvent(new CreatingOfferDomainEvent(offer.Id));
+        return offer;
+    }
 
     public ResultBase ChangeSellableItem(int sellableItemId)
     {
