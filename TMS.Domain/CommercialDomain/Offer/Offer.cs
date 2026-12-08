@@ -123,4 +123,21 @@ public class Offer : AggregateRoot<int>
         this.AddDomainEvent(new InDraftOfferDomainEvent(this.Id));
         return ResultBase.Success();
     }
+    public ResultBase UpdateOfferDetails(int sellableItemId, decimal productPrice)
+    {
+        if (this.Status.Equals(OfferStatus.Archived) || this.Status.Equals(OfferStatus.Expired))
+            return OfferError.InvalidStatus;
+
+        if (sellableItemId < 0)
+            return OfferError.InvalideSellableItem;
+
+        if (productPrice < 0)
+            return OfferError.InvalidPrice;
+
+        this.SellableItemId = sellableItemId;
+        this.ProductPrice = productPrice;
+        this.UpdatedAt = DateTime.UtcNow;
+        this.AddDomainEvent(new UpdatingOfferDomainEvent(this.Id));
+        return ResultBase.Success();
+    }
 }

@@ -6,4 +6,6 @@ public interface IOfferRepository
 {
     Task AddAsync(Offer offer, CancellationToken cancellationToken);
     Task UpdateAsync(Offer offer, CancellationToken cancellationToken);
+    Task<Offer?> GetByIdAsync(int offerId, CancellationToken cancellationToken);
+    Task<bool> IsSellableItemExistsAsync(int sellableItemId, CancellationToken cancellationToken);
 }

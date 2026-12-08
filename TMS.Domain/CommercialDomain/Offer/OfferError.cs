@@ -27,4 +27,13 @@ public static class OfferError
     public static readonly ErrorBase InvalidPrice = ErrorBase.Validation(
         "Offer.InvalidPrice",
         "The price of the offer is not valid.");
+    public static readonly ErrorBase NotFound = ErrorBase.NotFound(
+        "Offer.NotFound",
+        "The offer is not found.");
+    public static readonly ErrorBase UpdationFailed = ErrorBase.Validation(
+        "Offer.UpdationFailed",
+        "The offer updation failed.");
+    public static readonly ErrorBase SellableItemNotFound = ErrorBase.NotFound(
+        "Offer.SellableItemNotFound",
+        "The sellable item is not found.");
 }
