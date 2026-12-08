@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <Folder Include="Certification\" />
-    <Folder Include="Commercial\OfferApp\Queries\" />
     <Folder Include="Commercial\OrderApp\Commands\" />
     <Folder Include="Commercial\OrderApp\Queries\" />
     <Folder Include="Learning\CourseApp\EventHandlers\" />
