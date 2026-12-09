@@ -1,8 +1,6 @@
 ﻿using Dapper;
-using System.Data;
 using TMS.Application.Shared.Interfaces;
 using TMS.Domain.Commercial.Offer;
-using TMS.Domain.Commercial.SellableItem;
 using TMS.Infrastructure.Dapper;
 
 namespace TMS.Infrastructure.Repository;
