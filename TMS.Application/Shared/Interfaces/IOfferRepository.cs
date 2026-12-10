@@ -9,4 +9,5 @@ public interface IOfferRepository
     Task<Offer?> GetByIdAsync(int offerId, CancellationToken cancellationToken);
     Task<bool> IsSellableItemExistsAsync(int sellableItemId, CancellationToken cancellationToken);
     Task<List<Offer>> GetBySellableItemIdAsync(int sellableItemId, CancellationToken cancellationToken);
+    Task<List<Offer>> GetAllAsync(CancellationToken cancellationToken);
 }

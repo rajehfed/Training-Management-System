@@ -49,6 +49,27 @@ public class OfferRepository : IOfferRepository
         await connection.ExecuteAsync(command);
     }
 
+    public async Task<List<Offer>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        using var connection = _dbConnectionFactory.CreateConnection();
+        connection.Open();
+
+        const string query = @"
+            SELECT 
+                OfferId, 
+                SellableItemId, 
+                ProductPrice, 
+                Status, 
+                CreatedAt, 
+                UpdatedAt
+            FROM public.offer;";
+
+        var command = new CommandDefinition(query, cancellationToken: cancellationToken);
+        var result = await connection.QueryAsync<Offer>(command);
+
+        return [.. result];
+    }
+
     public Task<Offer?> GetByIdAsync(int offerId, CancellationToken cancellationToken)
     {
         using var connection = _dbConnectionFactory.CreateConnection();
