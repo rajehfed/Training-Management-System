@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Npgsql;
 using TMS.Application.Shared.Interfaces;
 using TMS.Domain.Commercial.Offer;
 using TMS.Infrastructure.Dapper;
@@ -16,8 +17,8 @@ public class OfferRepository : IOfferRepository
 
     public async Task AddAsync(Offer offer, CancellationToken cancellationToken)
     {
-        using var connection = _dbConnectionFactory.CreateConnection();
-        connection.Open();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync();
 
         const string query = @"
             INSERT INTO public.offer(
@@ -51,12 +52,12 @@ public class OfferRepository : IOfferRepository
 
     public async Task<List<Offer>> GetAllAsync(CancellationToken cancellationToken)
     {
-        using var connection = _dbConnectionFactory.CreateConnection();
-        connection.Open();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync();
 
         const string query = @"
             SELECT 
-                OfferId, 
+                OfferId AS Id, 
                 SellableItemId, 
                 ProductPrice, 
                 Status, 
@@ -70,14 +71,14 @@ public class OfferRepository : IOfferRepository
         return [.. result];
     }
 
-    public Task<Offer?> GetByIdAsync(int offerId, CancellationToken cancellationToken)
+    public async Task<Offer?> GetByIdAsync(int offerId, CancellationToken cancellationToken)
     {
-        using var connection = _dbConnectionFactory.CreateConnection();
-        connection.Open();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync();
 
         const string query = @"
             SELECT 
-                OfferId, 
+                OfferId AS Id, 
                 SellableItemId, 
                 ProductPrice, 
                 Status, 
@@ -87,13 +88,13 @@ public class OfferRepository : IOfferRepository
             WHERE OfferId = @OfferId;";
 
         var command = new CommandDefinition(query, new { OfferId = offerId }, cancellationToken: cancellationToken);
-        return connection.QueryFirstOrDefaultAsync<Offer>(command);
+        return await connection.QueryFirstOrDefaultAsync<Offer>(command);
     }
 
     public async Task<List<Offer>> GetBySellableItemIdAsync(int sellableItemId, CancellationToken cancellationToken)
     {
-        using var connection = _dbConnectionFactory.CreateConnection();
-        connection.Open();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
 
         const string query = @"
             SELECT 
@@ -112,10 +113,10 @@ public class OfferRepository : IOfferRepository
         return [.. result];
     }
 
-    public Task<bool> IsSellableItemExistsAsync(int sellableItemId, CancellationToken cancellationToken)
+    public async Task<bool> IsSellableItemExistsAsync(int sellableItemId, CancellationToken cancellationToken)
     {
-        using var connection = _dbConnectionFactory.CreateConnection();
-        connection.Open();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
 
         const string query = @"
             SELECT EXISTS(
@@ -124,12 +125,13 @@ public class OfferRepository : IOfferRepository
                 WHERE SellableItemId = @SellableItemId)";
 
         var command = new CommandDefinition(query, new { SellableItemId = sellableItemId }, cancellationToken: cancellationToken);
-        return connection.QueryFirstOrDefaultAsync<bool>(command);
+        return await connection.QueryFirstOrDefaultAsync<bool>(command);
     }
 
-    public Task UpdateAsync(Offer offer, CancellationToken cancellationToken)
+    public async Task UpdateAsync(Offer offer, CancellationToken cancellationToken)
     {
-        using var connection = _dbConnectionFactory.CreateConnection();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
         connection.Open();
 
         const string query = @"
@@ -154,6 +156,6 @@ public class OfferRepository : IOfferRepository
             }, 
             cancellationToken: cancellationToken);
 
-        return connection.ExecuteAsync(command);
+        await connection.ExecuteAsync(command);
     }
 }

@@ -22,12 +22,14 @@ public static class DependencyInjection
         services.AddScoped<ILearningPathRepository, LearningPathRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<ITrainingBatchRepository, TrainingBatchRepository>();
+        services.AddScoped<IOfferRepository, OfferRepository>();
 
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
         SqlMapper.AddTypeHandler(new PathStatusTypeHandler());
         SqlMapper.AddTypeHandler(new CourseStatusTypeHandler());
         SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
+        SqlMapper.AddTypeHandler(new OfferStatusTypeHandler());
         //SqlMapper.AddTypeHandler(new TrainingBatchStatusTypeHandler());
 
         return services;
