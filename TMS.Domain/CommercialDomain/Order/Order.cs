@@ -1,6 +1,7 @@
 ﻿using TMS.Domain.Commercial.Offer;
 using TMS.Domain.Commercial.Order.Events;
 using TMS.Domain.Commercial.Payment;
+using TMS.Domain.CommercialDomain.Offer.Events;
 using TMS.Domain.Shared;
 using TMS.Domain.Shared.Results;
 
@@ -28,7 +29,19 @@ public class Order : AggregateRoot<int>
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = null;
     }
+    public static Result<Order> CreateOrder(int studentId)
+    {
+        if(studentId <= 0)
+            return OrderError.InvalidStudentId;
+        
+        var order = new Order(
+            id: 0,
+            studentId: studentId
+        );
 
+        order.AddDomainEvent(new CreatingOrderDomainEvent(order.Id));
+        return order;
+    }
     public ResultBase ArchiveOrder()
     {
         if (this.Status.Equals(OrderStatus.Archived))
@@ -59,6 +72,8 @@ public class Order : AggregateRoot<int>
     }
     public ResultBase MarkAsCompleted(string transactionPayment)
     {
+        ArgumentNullException.ThrowIfNull(transactionPayment);
+
         if (Status.Equals(OrderStatus.Completed))
             return OrderError.AlreadyComplleted;
 
@@ -97,7 +112,6 @@ public class Order : AggregateRoot<int>
 
         return ResultBase.Success();
     }
-
     public ResultBase RemoveItem(int offerId)
     {
         if (Status.Equals(OrderStatus.Archived) || Status.Equals(OrderStatus.Completed) || Status.Equals(OrderStatus.Cancelled))

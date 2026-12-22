@@ -37,4 +37,7 @@ public static class OrderError
     public static readonly ErrorBase CannotCompleteEmptyOrder = ErrorBase.Validation(
         "Order.CannotCompleteEmptyOrder",
         "Cannot complete empty order");
+    public static readonly ErrorBase InvalidStudentId = ErrorBase.Validation(
+        "Order.InvalidStudentId",
+        "The student id is not valid");
 }
