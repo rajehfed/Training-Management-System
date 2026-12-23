@@ -1,4 +1,6 @@
-﻿using TMS.Application.Shared.Interfaces;
+﻿using Dapper;
+using Npgsql;
+using TMS.Application.Shared.Interfaces;
 using TMS.Domain.Commercial.Order;
 using TMS.Infrastructure.Dapper;
 
@@ -13,9 +15,35 @@ public class OrderRepository : IOrderRepository
         _dbConnectionFactory = dbConnectionFactory;
     }
 
-    public Task AddAsync(Order order, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Order order, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = @"
+            INSERT INTO public.customerOrder(
+                StudentId, 
+                CreatedAt, 
+                UpdatedAt
+            )
+            VALUES (
+                @StudentId, 
+                @CreatedAt, 
+                @UpdatedAt
+            );";
+
+        var command = new CommandDefinition(
+            query, 
+            new
+            {
+                order.StudentId,
+                order.CreatedAt,
+                order.UpdatedAt
+            },
+            cancellationToken: cancellationToken
+        );
+
+        await connection.ExecuteAsync(command);
     }
 
     public Task<Order> AddOrderItemAsync(int offerId, decimal price, CancellationToken cancellationToken = default)
@@ -28,24 +56,89 @@ public class OrderRepository : IOrderRepository
         throw new NotImplementedException();
     }
 
-    public Task<bool> ExistsAsync(int orderId, CancellationToken cancellationToken = default)
+    public async Task<bool> ExistsAsync(int orderId, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = "SELECT EXISTS(SELECT 1 FROM public.CustomerOrder WHERE OrderId = @OrderId);";
+
+        var command = new CommandDefinition(
+            query,
+            new { OrderId = orderId },
+            cancellationToken: cancellationToken
+        );
+
+        return await connection.ExecuteScalarAsync<bool>(command);
     }
 
-    public Task<IReadOnlyCollection<Order>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<Order>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = @"
+            SELECT 
+                OrderId AS Id, 
+                StudentId, 
+                CreatedAt, 
+                UpdatedAt 
+            FROM public.CustomerOrder;";
+
+        var command = new CommandDefinition(
+            query,
+            cancellationToken: cancellationToken
+        );
+
+        var result = await connection.QueryAsync<Order>(command);
+
+        return result.ToList();
     }
 
-    public Task<Order?> GetByIdAsync(int orderId, CancellationToken cancellationToken = default)
+    public async Task<Order?> GetByIdAsync(int orderId, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = @"
+            SELECT 
+                OrderId AS Id, 
+                StudentId, 
+                CreatedAt, 
+                UpdatedAt 
+            FROM public.CustomerOrder 
+            WHERE OrderId = @OrderId;";
+
+        var command = new CommandDefinition(
+            query,
+            new { OrderId = orderId },
+            cancellationToken: cancellationToken
+        );
+
+        return await connection.QueryFirstOrDefaultAsync<Order>(command);
     }
 
-    public Task<Order?> GetByStudentIdAsync(int studentId, CancellationToken cancellationToken = default)
+    public async Task<Order?> GetByStudentIdAsync(int studentId, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = @"
+            SELECT 
+                OrderId AS Id, 
+                StudentId, 
+                CreatedAt, 
+                UpdatedAt 
+            FROM public.CustomerOrder 
+            WHERE StudentId = @StudentId;";
+
+        var command = new CommandDefinition(
+            query,
+            new { studentId },
+            cancellationToken: cancellationToken
+        );
+
+        return await connection.QueryFirstOrDefaultAsync<Order>(command);
     }
 
     public Task<Order> RemoveOrderItemAsync(int orderItemId, CancellationToken cancellationToken = default)
@@ -53,8 +146,29 @@ public class OrderRepository : IOrderRepository
         throw new NotImplementedException();
     }
 
-    public Task UpdateAsync(Order order, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(Order order, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = @"
+            UPDATE public.customerorder SET 
+                StudentId=@StudentId,
+                CreatedAt=@CreatedAt, 
+                UpdatedAt=@UpdatedAt
+	        WHERE OrderId = @OrderId";
+
+        var command = new CommandDefinition(
+            query,
+            new { 
+                OrderId = order.Id,
+                order.StudentId,
+                order.CreatedAt,
+                order.UpdatedAt
+            },
+            cancellationToken: cancellationToken
+        );
+
+        await connection.ExecuteAsync(command);
     }
 }
