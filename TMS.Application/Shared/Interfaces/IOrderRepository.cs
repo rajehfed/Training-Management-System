@@ -13,6 +13,6 @@ public interface IOrderRepository
     Task DeleteAsync(Order order, CancellationToken cancellationToken = default);
     Task <bool> ExistsAsync(int orderId, CancellationToken cancellationToken = default);
 
-    Task<Order> AddOrderItemAsync(int offerId, decimal price, CancellationToken cancellationToken = default);
-    Task<Order> RemoveOrderItemAsync(int orderItemId, CancellationToken cancellationToken = default);
+    Task AddOrderItemAsync(int orderId, int offerId, decimal price, CancellationToken cancellationToken = default);
+    Task RemoveOrderItemAsync(int orderItemId, CancellationToken cancellationToken = default);
 }

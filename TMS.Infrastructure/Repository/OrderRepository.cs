@@ -46,9 +46,40 @@ public class OrderRepository : IOrderRepository
         await connection.ExecuteAsync(command);
     }
 
-    public Task<Order> AddOrderItemAsync(int offerId, decimal price, CancellationToken cancellationToken = default)
+    public async Task AddOrderItemAsync(
+        int orderId, 
+        int offerId, 
+        decimal price, 
+        CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = @"
+            INSERT INTO public.OrderItem(
+                OfferId, 
+                OrderId, 
+                PurchasedPrice,
+            )
+            VALUES (
+                @OfferId, 
+                @OrderId, 
+                @PurchasedPrice
+            )
+            RETURNING OrderItemId AS Id;";
+
+        var command = new CommandDefinition(
+            query,
+            new
+            {
+                OfferId = offerId,
+                OrderId = orderId,
+                PurchasedPrice = price
+            },
+            cancellationToken: cancellationToken
+        );
+
+        await connection.ExecuteScalarAsync<int>(command);
     }
 
     public Task DeleteAsync(Order order, CancellationToken cancellationToken = default)
@@ -141,9 +172,19 @@ public class OrderRepository : IOrderRepository
         return await connection.QueryFirstOrDefaultAsync<Order>(command);
     }
 
-    public Task<Order> RemoveOrderItemAsync(int orderItemId, CancellationToken cancellationToken = default)
+    public async Task RemoveOrderItemAsync(int orderItemId, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using var connection = (NpgsqlConnection)_dbConnectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        const string query = @"DELETE FROM public.orderitem WHERE OrderItemId = @OrderItemId;";
+        var command = new CommandDefinition(
+            query,
+            new { OrderItemId = orderItemId },
+            cancellationToken: cancellationToken
+        );
+
+        await connection.ExecuteAsync(command);
     }
 
     public async Task UpdateAsync(Order order, CancellationToken cancellationToken = default)

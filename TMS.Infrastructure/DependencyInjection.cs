@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<ITrainingBatchRepository, TrainingBatchRepository>();
         services.AddScoped<IOfferRepository, OfferRepository>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
 
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 

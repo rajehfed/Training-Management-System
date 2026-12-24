@@ -1,4 +1,5 @@
 ﻿using TMS.Domain.Shared;
+using TMS.Domain.Shared.Results;
 
 namespace TMS.Domain.Commercial;
 
@@ -24,5 +25,11 @@ public class OrderItem : Entity<int>
         OrderId = orderId;
         OfferId = offerId;
         PurchasedPrice = purchasedPrice;
+    }
+
+    public ResultBase UpdatePurchasedPrice(decimal newPrice)
+    {
+        PurchasedPrice = newPrice;
+        return ResultBase.Success();
     }
 }

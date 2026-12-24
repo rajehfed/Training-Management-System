@@ -2,6 +2,7 @@
 using TMS.Domain.Commercial.Order.Events;
 using TMS.Domain.Commercial.Payment;
 using TMS.Domain.CommercialDomain.Offer.Events;
+using TMS.Domain.CommercialDomain.Order.Events;
 using TMS.Domain.Shared;
 using TMS.Domain.Shared.Results;
 
@@ -112,6 +113,10 @@ public class Order : AggregateRoot<int>
 
         return ResultBase.Success();
     }
+    public ResultBase UpdateOrder(int orderId, int studentId, int offerId, decimal price)
+    {
+
+    }
     public ResultBase RemoveItem(int offerId)
     {
         if (Status.Equals(OrderStatus.Archived) || Status.Equals(OrderStatus.Completed) || Status.Equals(OrderStatus.Cancelled))
@@ -126,6 +131,27 @@ public class Order : AggregateRoot<int>
         UpdatedAt = DateTime.UtcNow;
         AddDomainEvent(new OrderItemRemovedDomainEvent(Id, offerId));
 
+        return ResultBase.Success();
+    }
+
+    public ResultBase UpdateItemPrice(int offerId, decimal newPrice)
+    {
+        if (Status.Equals(OrderStatus.Archived) || Status.Equals(OrderStatus.Completed) || Status.Equals(OrderStatus.Cancelled))
+            return OrderError.InvalidStatus;
+
+        var item = _orderItems.FirstOrDefault(i => i.OfferId == offerId);
+
+        if (item is null)
+            return OrderError.ItemNotFoundInOrder;
+        if (newPrice < 0)
+            return OrderError.InvalidPrice;
+
+        var result = item.UpdatePurchasedPrice(newPrice);
+        if (!result.IsSuccess)
+            return result.Error!;
+
+        UpdatedAt = DateTime.UtcNow;
+        AddDomainEvent(new OrderItemPriceUpdatedDomainEvent(Id, offerId, newPrice));
         return ResultBase.Success();
     }
 }
