@@ -115,7 +115,46 @@ public class Order : AggregateRoot<int>
     }
     public ResultBase UpdateOrder(int orderId, int studentId, int offerId, decimal price)
     {
+        if (orderId <= 0)
+            return ResultBase.Failure(
+                new ErrorBase("Validation", "OrderId must be greater than zero.", ErrorType.ValidationError));
 
+        if (this.Id != orderId)
+            return ResultBase.Failure(
+                new ErrorBase("Conflict", "The order IDs do not match.", ErrorType.ConflictError));
+
+        if (Status.Equals(OrderStatus.Archived) || 
+            Status.Equals(OrderStatus.Completed) || 
+            Status.Equals(OrderStatus.Cancelled))
+            return OrderError.InvalidStatus;
+
+        if (studentId <= 0)
+            return OrderError.InvalidStudentId;
+
+        if (offerId <= 0)
+            return OrderError.InvalidOfferId;
+
+        if (price < 0)
+            return OrderError.InvalidPrice;
+
+        StudentId = studentId;
+
+        var existingItem = _orderItems.FirstOrDefault(item => item.OfferId == offerId);
+        if (existingItem is not null)
+        {
+            var priceResult = existingItem.UpdatePurchasedPrice(price);
+            if(!priceResult.IsSuccess)
+                return ResultBase.Failure(priceResult.Error!);
+        }
+        else
+        {
+            _orderItems.Add(new OrderItem(0, Id, offerId, price));
+        }
+
+        UpdatedAt = DateTime.UtcNow;
+        AddDomainEvent(new OrderItemPriceUpdatedDomainEvent(Id, offerId, price));
+
+        return ResultBase.Success();
     }
     public ResultBase RemoveItem(int offerId)
     {
