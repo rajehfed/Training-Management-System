@@ -25,12 +25,12 @@ public class AddOrderItemCommandHandler : IRequestHandler<AddOrderItemCommand, R
                     "Cannot Found the target Order",
                     ErrorType.NotFoundError));
 
-        ResultBase result = targetOrder.("rajeh");
+        ResultBase result = targetOrder.AddItem(request.OfferId, request.Price);
 
         if (!result.IsSuccess)
             return result.Error!;
 
-        await _orderRepository.UpdateAsync(targetOrder, cancellationToken);
+        await _orderRepository.AddOrderItemAsync(request.OrderId, request.OfferId, request.Price, cancellationToken);
         return ResultBase.Success();
     }
 }
